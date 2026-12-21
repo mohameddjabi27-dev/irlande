@@ -1,6 +1,6 @@
 /* Service Worker optionnel — activé uniquement si l'utilisateur télécharge le pack hors-ligne.
    Ne bloque jamais le streaming HTTP Range en ligne. */
-const CACHE_NAME = 'irlande-minimal-v3';
+const CACHE_NAME = 'irlande-minimal-v4';
 
 const SHELL_REL = [
   './',

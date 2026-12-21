@@ -324,6 +324,23 @@
     .btn-mini:hover {
       background: var(--surface-subtle);
     }
+    .btn-mini.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .cantine-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    @media (max-width: 380px) {
+      .cantine-grid {
+        grid-template-columns: 1fr;
+      }
+    }
 
     /* Mini-mémo discret dépliable */
     details.memo {
@@ -595,6 +612,69 @@
     </div>
 
     <main class="steps">
+
+      <!-- CANTINE — TEASING LUTIN & PIÈCES -->
+      <section class="card" data-step="cantine">
+        <div class="card-top">
+          <div>
+            <div class="step-meta">
+              <span>Midi · Cantine (teasing)</span>
+              <span class="active-indicator"><span class="dot"></span><span class="active-mode-text">En cours</span></span>
+            </div>
+            <h2 class="card-title">Bruits furtifs de lutin &amp; pièces d'or</h2>
+          </div>
+          <button type="button" class="btn-done" data-done="cantine" aria-label="Marquer comme terminé">✓</button>
+        </div>
+        <div class="cantine-grid">
+          <button type="button" class="btn-secondary"
+            data-play="oneshot"
+            data-cantine="1"
+            data-step="cantine"
+            data-src="./musiques/sfx_cantine_pieces.mp3"
+            data-label="Cantine — Pièces d'or">
+            Pièces qui tombent
+          </button>
+          <button type="button" class="btn-secondary"
+            data-play="oneshot"
+            data-cantine="1"
+            data-step="cantine"
+            data-src="./musiques/sfx_cantine_lutin_rire.mp3"
+            data-label="Cantine — Rire de lutin">
+            Rire de lutin + pas
+          </button>
+          <button type="button" class="btn-secondary"
+            data-play="oneshot"
+            data-cantine="1"
+            data-step="cantine"
+            data-src="./musiques/sfx_cantine_lutin_farceur.mp3"
+            data-label="Cantine — Lutin & 13 pièces">
+            Lutin &amp; 13 pièces
+          </button>
+          <button type="button" class="btn-secondary"
+            data-play="oneshot"
+            data-cantine="1"
+            data-step="cantine"
+            data-src="./musiques/sfx_cantine_lutin_chut.mp3"
+            data-label="Cantine — Oups, mes pièces !">
+            « Oups, mes pièces ! »
+          </button>
+        </div>
+        <div class="inline-tool">
+          <span id="cantineDelayInfo">Déclenchement immédiat</span>
+          <div class="tool-btns">
+            <button type="button" id="btnCantineDelay" class="btn-mini">Retard 8 s (poche)</button>
+          </div>
+        </div>
+        <details class="memo">
+          <summary>Astuce cantine</summary>
+          <div class="memo-body">
+            <ul>
+              <li>Lance d'abord les <strong>pièces</strong> ou le <strong>rire seul</strong> pour les faire tilter, puis le lutin qui compte ses <strong>13 pièces d'or</strong> (ça colle directement avec l'histoire de l'audio d'intro de l'après-midi !).</li>
+              <li>Option <strong>Retard 8 s</strong> : te laisse le temps de glisser le téléphone dans ta poche et d'avoir les mains libres à table quand le bruit se déclenche.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
 
       <!-- 0. INTRO -->
       <section class="card" data-step="0">
@@ -1048,8 +1128,8 @@
     (function () {
       'use strict';
 
-      const CACHE_NAME = 'irlande-minimal-v3';
-      const SW_ENABLED_KEY = 'irlande_sw_enabled_v3';
+      const CACHE_NAME = 'irlande-minimal-v4';
+      const SW_ENABLED_KEY = 'irlande_sw_enabled_v4';
       const DONE_STEPS_KEY = 'irlande_done_v3';
 
       const ALL_AUDIO_FILES = [
@@ -1071,7 +1151,11 @@
         './musiques/07_fond_fin_si_bheag_si_mhor.mp3',
         './musiques/08_gouter_tell_me_ma.mp3',
         './musiques/sfx_pieces_or.mp3',
-        './musiques/sfx_toc_porte.mp3'
+        './musiques/sfx_toc_porte.mp3',
+        './musiques/sfx_cantine_pieces.mp3',
+        './musiques/sfx_cantine_lutin_rire.mp3',
+        './musiques/sfx_cantine_lutin_farceur.mp3',
+        './musiques/sfx_cantine_lutin_chut.mp3'
       ];
 
       const mainAudio = document.getElementById('mainAudio');
@@ -1193,9 +1277,37 @@
       // =====================================================================
       let runToken = 0;
       let warmupTimer = null;
+      let cantineDelayEnabled = false;
+      let cantineDelayTimer = null;
+      let cantineRemainingSec = 0;
+
+      const btnCantineDelay = document.getElementById('btnCantineDelay');
+      const cantineDelayInfo = document.getElementById('cantineDelayInfo');
+
+      function clearCantineCountdown() {
+        if (cantineDelayTimer) {
+          clearInterval(cantineDelayTimer);
+          cantineDelayTimer = null;
+        }
+        cantineRemainingSec = 0;
+        if (cantineDelayInfo) {
+          cantineDelayInfo.textContent = cantineDelayEnabled
+            ? 'Départ 8 s après clic (temps de ranger)'
+            : 'Déclenchement immédiat';
+        }
+      }
+
+      if (btnCantineDelay) {
+        btnCantineDelay.addEventListener('click', () => {
+          cantineDelayEnabled = !cantineDelayEnabled;
+          btnCantineDelay.classList.toggle('is-active', cantineDelayEnabled);
+          btnCantineDelay.textContent = cantineDelayEnabled ? 'Retard 8 s activé' : 'Retard 8 s (poche)';
+          clearCantineCountdown();
+        });
+      }
 
       const state = {
-        mode: 'idle',      // 'idle' | 'transition' | 'bg'
+        mode: 'idle',      // 'idle' | 'transition' | 'bg' | 'oneshot' | 'delayed'
         step: null,
         currentPath: null,
         title: '',
@@ -1230,10 +1342,14 @@
           card.classList.toggle('is-active', isThisStep);
           const modeLabel = card.querySelector('.active-mode-text');
           if (modeLabel && isThisStep) {
-            if (mainAudio.paused) {
+            if (state.mode === 'delayed') {
+              modeLabel.textContent = `Dans ${cantineRemainingSec} s…`;
+            } else if (mainAudio.paused) {
               modeLabel.textContent = 'En pause';
             } else if (state.mode === 'transition') {
               modeLabel.textContent = 'Transition';
+            } else if (state.mode === 'oneshot') {
+              modeLabel.textContent = 'Lecture';
             } else {
               modeLabel.textContent = 'Musique en boucle';
             }
@@ -1244,6 +1360,9 @@
           }
           card.querySelectorAll('[data-play="bg"]').forEach((bgBtn) => {
             bgBtn.classList.toggle('is-current-mode', isThisStep && state.mode === 'bg' && bgBtn.dataset.bg === state.currentPath);
+          });
+          card.querySelectorAll('[data-play="oneshot"]').forEach((osBtn) => {
+            osBtn.classList.toggle('is-current-mode', isThisStep && (state.mode === 'oneshot' || state.mode === 'delayed') && osBtn.dataset.src === state.currentPath);
           });
         });
 
@@ -1256,8 +1375,14 @@
           nowTitle.textContent = 'Prêt — sélectionne une étape';
           nowTime.textContent = '';
           progressFill.style.width = '0%';
+        } else if (state.mode === 'delayed') {
+          nowTitle.textContent = `Départ dans ${cantineRemainingSec} s… · ${state.title}`;
+          nowTime.textContent = '';
+          progressFill.style.width = '0%';
         } else if (state.mode === 'transition') {
           nowTitle.textContent = `${mainAudio.paused ? 'En pause' : 'Transition'} · ${state.title}`;
+        } else if (state.mode === 'oneshot') {
+          nowTitle.textContent = `${mainAudio.paused ? 'En pause' : 'Bruitage'} · ${state.title}`;
         } else if (state.mode === 'bg') {
           nowTitle.textContent = `${mainAudio.paused ? 'En pause' : 'En boucle'} · ${state.title}`;
         }
@@ -1275,6 +1400,7 @@
 
       function playTransitionThenLoop(step, label, voicePath, bgPath, bgLabel) {
         const token = ++runToken;
+        clearCantineCountdown();
         clearWarmup();
         ensureIOSGainOnGesture();
 
@@ -1311,6 +1437,7 @@
       function playBackgroundLoop(step, bgPath, bgLabel, optionalSfxPath, fromAutoChain) {
         if (!fromAutoChain) {
           ++runToken;
+          clearCantineCountdown();
           clearWarmup();
           ensureIOSGainOnGesture();
         }
@@ -1343,6 +1470,94 @@
         syncUI();
       }
 
+      function playOneShot(step, srcPath, label, useDelay) {
+        const token = ++runToken;
+        clearCantineCountdown();
+        clearWarmup();
+        ensureIOSGainOnGesture();
+
+        if (fadeFrame) cancelAnimationFrame(fadeFrame);
+        isDucked = false;
+        setVolumeImmediate(NORMAL_VOL);
+        syncTalkUI();
+
+        state.step = step;
+        state.currentPath = srcPath;
+        state.title = label;
+        state.queuedBg = null;
+
+        mainAudio.pause();
+        mainAudio.loop = false;
+
+        if (useDelay) {
+          state.mode = 'delayed';
+          cantineRemainingSec = 8;
+          if (cantineDelayInfo) {
+            cantineDelayInfo.textContent = `Départ dans ${cantineRemainingSec} s… (glisse en poche)`;
+          }
+          // Déverrouille mainAudio dans le geste utilisateur (iOS/Android écran verrouillé)
+          try {
+            mainAudio.muted = true;
+            mainAudio.src = resolveSrc(srcPath);
+            const prime = mainAudio.play();
+            if (prime && prime.then) {
+              prime.then(() => {
+                if (runToken === token && state.mode === 'delayed') {
+                  mainAudio.pause();
+                  mainAudio.currentTime = 0;
+                  mainAudio.muted = false;
+                }
+              }).catch(() => { mainAudio.muted = false; });
+            } else {
+              mainAudio.pause();
+              mainAudio.muted = false;
+            }
+          } catch (_) {
+            mainAudio.muted = false;
+          }
+
+          keepScreenAwake();
+          syncUI();
+
+          cantineDelayTimer = setInterval(() => {
+            if (runToken !== token) {
+              clearCantineCountdown();
+              return;
+            }
+            cantineRemainingSec--;
+            if (cantineRemainingSec > 0) {
+              if (cantineDelayInfo) {
+                cantineDelayInfo.textContent = `Départ dans ${cantineRemainingSec} s…`;
+              }
+              syncUI();
+            } else {
+              clearCantineCountdown();
+              state.mode = 'oneshot';
+              mainAudio.muted = false;
+              setVolumeImmediate(NORMAL_VOL);
+              try { mainAudio.currentTime = 0; } catch (_) {}
+              if (!mainAudio.src) mainAudio.src = resolveSrc(srcPath);
+              mainAudio.play().catch(() => {});
+              syncUI();
+            }
+          }, 1000);
+          return;
+        }
+
+        state.mode = 'oneshot';
+        mainAudio.muted = false;
+        mainAudio.src = resolveSrc(srcPath);
+        const p = mainAudio.play();
+        if (p && p.catch) {
+          p.catch((err) => {
+            console.warn('Oneshot play error:', err);
+            syncUI();
+          });
+        }
+        keepScreenAwake();
+        syncUI();
+      }
+
       function playSfx(sfxPath) {
         try {
           sfxAudio.pause();
@@ -1354,8 +1569,10 @@
 
       function stopAll() {
         ++runToken;
+        clearCantineCountdown();
         clearWarmup();
         if (fadeFrame) cancelAnimationFrame(fadeFrame);
+        mainAudio.muted = false;
         mainAudio.pause();
         try { mainAudio.currentTime = 0; } catch (_) {}
         sfxAudio.pause();
@@ -1441,6 +1658,14 @@
               playBtn.dataset.bgLabel,
               playBtn.dataset.sfx || null,
               false
+            );
+          } else if (kind === 'oneshot') {
+            const useDelay = cantineDelayEnabled && playBtn.dataset.cantine === '1';
+            playOneShot(
+              playBtn.dataset.step,
+              playBtn.dataset.src,
+              playBtn.dataset.label,
+              useDelay
             );
           }
           return;
