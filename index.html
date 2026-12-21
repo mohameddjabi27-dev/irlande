@@ -259,6 +259,7 @@
     }
 
     .btn-secondary {
+      flex: 1 1 auto;
       min-height: 44px;
       padding: 9px 13px;
       border-radius: var(--radius-btn);
@@ -749,6 +750,11 @@
             data-bg-label="Irish Washerwoman">
             Fond seul
           </button>
+          <button type="button" class="btn-secondary"
+            data-sfx-only="./musiques/sfx_validation_ingredient.mp3"
+            data-sfx-duck="1">
+            ✓ Bon ingrédient
+          </button>
         </div>
         <div class="inline-tool">
           <span>Chrono défi <span id="chronoText" class="chrono-time">04:00</span></span>
@@ -800,6 +806,11 @@
             data-bg-label="Morrison's Jig">
             Fond seul
           </button>
+          <button type="button" class="btn-secondary"
+            data-sfx-only="./musiques/sfx_validation_ingredient.mp3"
+            data-sfx-duck="1">
+            ✓ Bon ingrédient
+          </button>
         </div>
         <details class="memo">
           <summary>Règles &amp; mémo</summary>
@@ -842,6 +853,11 @@
             data-bg="./musiques/03_etape3_danse_riverdance.mp3"
             data-bg-label="Riverdance">
             Fond seul
+          </button>
+          <button type="button" class="btn-secondary"
+            data-sfx-only="./musiques/sfx_validation_ingredient.mp3"
+            data-sfx-duck="1">
+            ✓ Bon ingrédient
           </button>
         </div>
         <details class="memo">
@@ -886,6 +902,11 @@
             data-bg-label="Danny Boy">
             Fond seul
           </button>
+          <button type="button" class="btn-secondary"
+            data-sfx-only="./musiques/sfx_validation_ingredient.mp3"
+            data-sfx-duck="1">
+            ✓ Bon ingrédient
+          </button>
         </div>
         <details class="memo">
           <summary>Règles &amp; mémo (code 4–8–3–6)</summary>
@@ -929,6 +950,11 @@
             data-bg-label="She Moved Through the Fair">
             Fond seul
           </button>
+          <button type="button" class="btn-secondary"
+            data-sfx-only="./musiques/sfx_validation_ingredient.mp3"
+            data-sfx-duck="1">
+            ✓ Bon ingrédient
+          </button>
         </div>
         <details class="memo">
           <summary>Règles &amp; mémo</summary>
@@ -969,17 +995,31 @@
           <button type="button" class="btn-secondary"
             data-play="bg"
             data-step="6"
-            data-sfx="./musiques/sfx_pieces_or.mp3"
-            data-bg="./musiques/06_victoire_galway_girl.mp3"
-            data-bg-label="Victoire — Galway Girl">
-            Victoire (pièces d'or)
-          </button>
-          <button type="button" class="btn-secondary"
-            data-play="bg"
-            data-step="6"
             data-bg="./musiques/00_fond_intro_harpe_celtique.mp3"
             data-bg-label="Harpe celtique">
             Fond seul
+          </button>
+        </div>
+        <div class="actions" style="margin-top:8px;">
+          <button type="button" class="btn-secondary"
+            data-sfx-only="./musiques/sfx_validation_ingredient.mp3"
+            data-sfx-duck="1">
+            1. ✓ Bon ingrédient
+          </button>
+          <button type="button" class="btn-secondary"
+            data-play="oneshot"
+            data-step="6"
+            data-src="./musiques/sfx_mixage_chaudron.mp3"
+            data-label="Chaudron — Mixage magique">
+            2. Mixage chaudron
+          </button>
+          <button type="button" class="btn-primary"
+            data-play="bg"
+            data-step="6"
+            data-sfx="./musiques/sfx_pieces_or.mp3"
+            data-bg="./musiques/06_victoire_galway_girl.mp3"
+            data-bg-label="Victoire — Galway Girl">
+            <span>3. Victoire (donner les pièces)</span>
           </button>
         </div>
         <details class="memo">
@@ -992,7 +1032,7 @@
               <div><strong>Le Trèfle</strong> → Chance</div>
               <div><strong>La Bougie</strong> → Espoir</div>
             </div>
-            <div>Une fois les 5 ingrédients placés : lancer <strong>Victoire</strong> et remettre les <strong>13 pièces d'or à la harpe</strong>.</div>
+            <div>1) Valide chaque bon mot avec <strong>✓ Bon ingrédient</strong> · 2) Lance <strong>Mixage chaudron</strong> quand les 5 y sont · 3) Lance <strong>Victoire</strong> en distribuant les <strong>13 pièces d'or à la harpe</strong>.</div>
           </div>
         </details>
       </section>
@@ -1080,6 +1120,7 @@
     <div class="sfx-strip">
       <span class="sfx-label">Bruitages ponctuels</span>
       <div class="sfx-btns">
+        <button type="button" class="btn-mini" data-sfx-only="./musiques/sfx_validation_ingredient.mp3" data-sfx-duck="1">✓ Validation</button>
         <button type="button" class="btn-mini" data-sfx-only="./musiques/sfx_toc_porte.mp3">Toc-toc porte</button>
         <button type="button" class="btn-mini" data-sfx-only="./musiques/sfx_pieces_or.mp3">Pièces d'or</button>
       </div>
@@ -1128,8 +1169,8 @@
     (function () {
       'use strict';
 
-      const CACHE_NAME = 'irlande-minimal-v4';
-      const SW_ENABLED_KEY = 'irlande_sw_enabled_v4';
+      const CACHE_NAME = 'irlande-minimal-v5';
+      const SW_ENABLED_KEY = 'irlande_sw_enabled_v5';
       const DONE_STEPS_KEY = 'irlande_done_v3';
 
       const ALL_AUDIO_FILES = [
@@ -1155,7 +1196,9 @@
         './musiques/sfx_cantine_pieces.mp3',
         './musiques/sfx_cantine_lutin_rire.mp3',
         './musiques/sfx_cantine_lutin_farceur.mp3',
-        './musiques/sfx_cantine_lutin_chut.mp3'
+        './musiques/sfx_cantine_lutin_chut.mp3',
+        './musiques/sfx_validation_ingredient.mp3',
+        './musiques/sfx_mixage_chaudron.mp3'
       ];
 
       const mainAudio = document.getElementById('mainAudio');
@@ -1277,6 +1320,7 @@
       // =====================================================================
       let runToken = 0;
       let warmupTimer = null;
+      let sfxDuckRestoreTimer = null;
       let cantineDelayEnabled = false;
       let cantineDelayTimer = null;
       let cantineRemainingSec = 0;
@@ -1315,6 +1359,10 @@
       };
 
       function clearWarmup() {
+        if (sfxDuckRestoreTimer) {
+          clearTimeout(sfxDuckRestoreTimer);
+          sfxDuckRestoreTimer = null;
+        }
         if (warmupTimer) {
           clearTimeout(warmupTimer);
           warmupTimer = null;
@@ -1454,7 +1502,18 @@
 
         mainAudio.pause();
         mainAudio.loop = true;
-        setVolumeImmediate(isDucked ? DUCK_VOL : NORMAL_VOL);
+        if (optionalSfxPath && !isDucked) {
+          // Laisse briller le tintement de pièces d'or au premier plan pendant 1,6 s puis fait monter la musique de Victoire
+          setVolumeImmediate(0.32);
+          if (sfxDuckRestoreTimer) clearTimeout(sfxDuckRestoreTimer);
+          sfxDuckRestoreTimer = setTimeout(() => {
+            if (!isDucked && state.mode === 'bg') {
+              fadeVolumeTo(NORMAL_VOL, 900);
+            }
+          }, 1500);
+        } else {
+          setVolumeImmediate(isDucked ? DUCK_VOL : NORMAL_VOL);
+        }
         mainAudio.src = resolveSrc(bgPath);
 
         const p = mainAudio.play();
@@ -1558,12 +1617,22 @@
         syncUI();
       }
 
-      function playSfx(sfxPath) {
+      function playSfx(sfxPath, briefDuckBg) {
         try {
           sfxAudio.pause();
           sfxAudio.currentTime = 0;
           sfxAudio.src = resolveSrc(sfxPath);
           sfxAudio.play().catch(() => {});
+
+          if (briefDuckBg && state.mode === 'bg' && !mainAudio.paused && !isDucked) {
+            if (sfxDuckRestoreTimer) clearTimeout(sfxDuckRestoreTimer);
+            fadeVolumeTo(0.22, 140);
+            sfxDuckRestoreTimer = setTimeout(() => {
+              if (!isDucked && state.mode === 'bg') {
+                fadeVolumeTo(NORMAL_VOL, 500);
+              }
+            }, 2200);
+          }
         } catch (_) {}
       }
 
@@ -1674,7 +1743,7 @@
         const sfxBtn = e.target.closest('[data-sfx-only]');
         if (sfxBtn) {
           ensureIOSGainOnGesture();
-          playSfx(sfxBtn.dataset.sfxOnly);
+          playSfx(sfxBtn.dataset.sfxOnly, sfxBtn.dataset.sfxDuck === '1');
           return;
         }
 
