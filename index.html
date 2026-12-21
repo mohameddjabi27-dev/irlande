@@ -333,11 +333,11 @@
 
     .cantine-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-top: 14px;
     }
-    @media (max-width: 380px) {
+    @media (max-width: 520px) {
       .cantine-grid {
         grid-template-columns: 1fr;
       }
@@ -632,7 +632,7 @@
             data-cantine="1"
             data-step="cantine"
             data-src="./musiques/sfx_cantine_pieces.mp3"
-            data-label="Cantine — Pièces d'or">
+            data-label="Cantine — Pièces qui tombent">
             Pièces qui tombent
           </button>
           <button type="button" class="btn-secondary"
@@ -640,24 +640,16 @@
             data-cantine="1"
             data-step="cantine"
             data-src="./musiques/sfx_cantine_lutin_rire.mp3"
-            data-label="Cantine — Rire de lutin">
-            Rire de lutin + pas
-          </button>
-          <button type="button" class="btn-secondary"
-            data-play="oneshot"
-            data-cantine="1"
-            data-step="cantine"
-            data-src="./musiques/sfx_cantine_lutin_farceur.mp3"
-            data-label="Cantine — Lutin & 13 pièces">
-            Lutin &amp; 13 pièces
+            data-label="Cantine — Rire malicieux + pas">
+            Rire malicieux + pas
           </button>
           <button type="button" class="btn-secondary"
             data-play="oneshot"
             data-cantine="1"
             data-step="cantine"
             data-src="./musiques/sfx_cantine_lutin_chut.mp3"
-            data-label="Cantine — Oups, mes pièces !">
-            « Oups, mes pièces ! »
+            data-label="Cantine — « Chut ! » + pas">
+            « Chut ! » + pas
           </button>
         </div>
         <div class="inline-tool">
@@ -670,7 +662,7 @@
           <summary>Astuce cantine</summary>
           <div class="memo-body">
             <ul>
-              <li>Lance d'abord les <strong>pièces</strong> ou le <strong>rire seul</strong> pour les faire tilter, puis le lutin qui compte ses <strong>13 pièces d'or</strong> (ça colle directement avec l'histoire de l'audio d'intro de l'après-midi !).</li>
+              <li>Lance les <strong>pièces</strong>, le <strong>rire malicieux</strong> ou le <strong>« Chut ! »</strong> pour leur faire croire qu'un lutin rôde déjà près de la cantine — sans rien dévoiler : l'intro de l'après-midi racontera pourquoi son chaudron est vide !</li>
               <li>Option <strong>Retard 8 s</strong> : te laisse le temps de glisser le téléphone dans ta poche et d'avoir les mains libres à table quand le bruit se déclenche.</li>
             </ul>
           </div>
@@ -1169,8 +1161,8 @@
     (function () {
       'use strict';
 
-      const CACHE_NAME = 'irlande-minimal-v5';
-      const SW_ENABLED_KEY = 'irlande_sw_enabled_v5';
+      const CACHE_NAME = 'irlande-minimal-v6';
+      const SW_ENABLED_KEY = 'irlande_sw_enabled_v6';
       const DONE_STEPS_KEY = 'irlande_done_v3';
 
       const ALL_AUDIO_FILES = [
@@ -1195,7 +1187,6 @@
         './musiques/sfx_toc_porte.mp3',
         './musiques/sfx_cantine_pieces.mp3',
         './musiques/sfx_cantine_lutin_rire.mp3',
-        './musiques/sfx_cantine_lutin_farceur.mp3',
         './musiques/sfx_cantine_lutin_chut.mp3',
         './musiques/sfx_validation_ingredient.mp3',
         './musiques/sfx_mixage_chaudron.mp3'
@@ -1980,7 +1971,7 @@
 
         if (btnOffline.classList.contains('is-ready')) {
           // Déjà prêt : proposer une réactualisation discrète si souhaité
-          if (!confirm('Les 19 audios sont déjà enregistrés hors-ligne sur cet appareil.\nVoulez-vous vider ce cache hors-ligne ?')) {
+          if (!confirm(`Les ${ALL_AUDIO_FILES.length} audios sont déjà enregistrés hors-ligne sur cet appareil.\nVoulez-vous vider ce cache hors-ligne ?`)) {
             return;
           }
           localStorage.removeItem(SW_ENABLED_KEY);
