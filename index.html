@@ -999,10 +999,9 @@
             1. ✓ Bon ingrédient
           </button>
           <button type="button" class="btn-secondary"
-            data-play="oneshot"
-            data-step="6"
-            data-src="./musiques/sfx_mixage_chaudron.mp3"
-            data-label="Chaudron — Mixage magique">
+            data-sfx-only="./musiques/sfx_mixage_chaudron.mp3"
+            data-sfx-duck="1"
+            data-sfx-duck-ms="6600">
             2. Mixage chaudron
           </button>
           <button type="button" class="btn-primary"
@@ -1161,8 +1160,8 @@
     (function () {
       'use strict';
 
-      const CACHE_NAME = 'irlande-minimal-v6';
-      const SW_ENABLED_KEY = 'irlande_sw_enabled_v6';
+      const CACHE_NAME = 'irlande-minimal-v7';
+      const SW_ENABLED_KEY = 'irlande_sw_enabled_v7';
       const DONE_STEPS_KEY = 'irlande_done_v3';
 
       const ALL_AUDIO_FILES = [
@@ -1312,6 +1311,7 @@
       let runToken = 0;
       let warmupTimer = null;
       let sfxDuckRestoreTimer = null;
+      let sfxDuckActive = false;
       let cantineDelayEnabled = false;
       let cantineDelayTimer = null;
       let cantineRemainingSec = 0;
@@ -1350,6 +1350,7 @@
       };
 
       function clearWarmup() {
+        sfxDuckActive = false;
         if (sfxDuckRestoreTimer) {
           clearTimeout(sfxDuckRestoreTimer);
           sfxDuckRestoreTimer = null;
@@ -1608,21 +1609,37 @@
         syncUI();
       }
 
-      function playSfx(sfxPath, briefDuckBg) {
+      function restoreBgAfterSfx() {
+        if (sfxDuckRestoreTimer) {
+          clearTimeout(sfxDuckRestoreTimer);
+          sfxDuckRestoreTimer = null;
+        }
+        if (sfxDuckActive) {
+          sfxDuckActive = false;
+          if (!isDucked && state.mode === 'bg') {
+            fadeVolumeTo(NORMAL_VOL, 550);
+          }
+        }
+      }
+
+      sfxAudio.addEventListener('ended', restoreBgAfterSfx);
+
+      function playSfx(sfxPath, briefDuckBg, duckMs) {
         try {
+          if (sfxDuckRestoreTimer) {
+            clearTimeout(sfxDuckRestoreTimer);
+            sfxDuckRestoreTimer = null;
+          }
+          sfxDuckActive = false;
           sfxAudio.pause();
           sfxAudio.currentTime = 0;
           sfxAudio.src = resolveSrc(sfxPath);
           sfxAudio.play().catch(() => {});
 
           if (briefDuckBg && state.mode === 'bg' && !mainAudio.paused && !isDucked) {
-            if (sfxDuckRestoreTimer) clearTimeout(sfxDuckRestoreTimer);
-            fadeVolumeTo(0.22, 140);
-            sfxDuckRestoreTimer = setTimeout(() => {
-              if (!isDucked && state.mode === 'bg') {
-                fadeVolumeTo(NORMAL_VOL, 500);
-              }
-            }, 2200);
+            sfxDuckActive = true;
+            fadeVolumeTo(0.22, 160);
+            sfxDuckRestoreTimer = setTimeout(restoreBgAfterSfx, duckMs || 2400);
           }
         } catch (_) {}
       }
@@ -1734,7 +1751,8 @@
         const sfxBtn = e.target.closest('[data-sfx-only]');
         if (sfxBtn) {
           ensureIOSGainOnGesture();
-          playSfx(sfxBtn.dataset.sfxOnly, sfxBtn.dataset.sfxDuck === '1');
+          const duckMs = sfxBtn.dataset.sfxDuckMs ? parseInt(sfxBtn.dataset.sfxDuckMs, 10) : 0;
+          playSfx(sfxBtn.dataset.sfxOnly, sfxBtn.dataset.sfxDuck === '1', duckMs);
           return;
         }
 
