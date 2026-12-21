@@ -1,0 +1,26 @@
+{
+  "name": "Le Chaudron d'Irlande — Régie",
+  "short_name": "Irlande",
+  "description": "Régie sonore minimaliste pour le jeu Le Chaudron Magique d'Irlande (CP–CM2)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f7f5",
+  "theme_color": "#f7f7f5",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

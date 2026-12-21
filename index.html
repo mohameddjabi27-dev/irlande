@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Irlande">
+  <title>Le Chaudron d'Irlande — Régie sonore</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-subtle: #f2f2ee;
+      --surface-hover: #eaeae4;
+      --border: #e6e6e1;
+      --border-strong: #d4d4cd;
+      --text: #1a1a18;
+      --text-secondary: #6b6b65;
+      --text-muted: #9a9a92;
+      --accent: #1f4e3b;
+      --accent-hover: #183d2e;
+      --accent-soft: #edf4f0;
+      --accent-border: #b8d1c5;
+      --talk-bg: #1a1a18;
+      --talk-text: #ffffff;
+      --radius-card: 14px;
+      --radius-btn: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .page {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(116px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Header minimaliste */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 0 2px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.22rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .header p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .btn-offline {
+      flex-shrink: 0;
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 550;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .btn-offline:hover {
+      background: var(--surface-subtle);
+    }
+    .btn-offline.is-ready {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .offline-bar {
+      height: 2px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      margin: -10px 2px 18px;
+      display: none;
+    }
+    .offline-bar.visible {
+      display: block;
+    }
+    .offline-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    /* Liste des étapes */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 16px 18px;
+      transition: border-color 0.18s, background-color 0.18s, opacity 0.18s;
+    }
+
+    .card.is-active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .card.is-done:not(.is-active) {
+      opacity: 0.62;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .active-indicator {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      color: var(--accent);
+      font-weight: 650;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .card.is-active .active-indicator {
+      display: inline-flex;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .card-title {
+      margin: 3px 0 0;
+      font-size: 1.02rem;
+      font-weight: 620;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .btn-done {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      color: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.82rem;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .btn-done:hover {
+      border-color: var(--border-strong);
+    }
+    .card.is-done .btn-done {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    /* Boutons d'action de l'étape */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-primary {
+      flex: 1 1 170px;
+      min-height: 44px;
+      padding: 9px 14px;
+      border-radius: var(--radius-btn);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 560;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.08s;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+    .card.is-active .btn-primary.is-current-mode {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: 9px 13px;
+      border-radius: var(--radius-btn);
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid transparent;
+      font-size: 0.86rem;
+      font-weight: 520;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.08s;
+    }
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+    }
+    .btn-secondary:active {
+      transform: scale(0.99);
+    }
+    .card.is-active .btn-secondary.is-current-mode {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    /* Mini-chrono sobre (Étape 1) */
+    .inline-tool {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+    .chrono-time {
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    .chrono-time.is-done {
+      color: #b91c1c;
+    }
+    .tool-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-mini {
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      font-weight: 550;
+      color: var(--text);
+    }
+    .btn-mini:hover {
+      background: var(--surface-subtle);
+    }
+
+    /* Mini-mémo discret dépliable */
+    details.memo {
+      margin-top: 10px;
+    }
+
+    details.memo summary {
+      padding: 4px 0;
+      font-size: 0.82rem;
+      font-weight: 520;
+      color: var(--text-secondary);
+      cursor: pointer;
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      user-select: none;
+    }
+    details.memo summary::-webkit-details-marker {
+      display: none;
+    }
+    details.memo summary::before {
+      content: "›";
+      display: inline-block;
+      font-size: 1rem;
+      line-height: 1;
+      color: var(--text-muted);
+      transition: transform 0.15s ease;
+    }
+    details.memo[open] summary::before {
+      transform: rotate(90deg);
+    }
+
+    .memo-body {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--surface-subtle);
+      font-size: 0.85rem;
+      color: #3d3d39;
+      line-height: 1.55;
+    }
+    .memo-body ul {
+      margin: 0;
+      padding-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .memo-body strong {
+      font-weight: 620;
+      color: var(--text);
+    }
+    .code-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: var(--surface-subtle);
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+      letter-spacing: 0.06em;
+    }
+    .pairs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 5px 12px;
+      margin-bottom: 6px;
+    }
+
+    /* Bruitages discrets en bas de page */
+    .sfx-strip {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sfx-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 520;
+    }
+    .sfx-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Barre de contrôle fixe en bas (toujours accessible, épurée) */
+    .player-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 0 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .progress-track {
+      height: 2px;
+      margin: 0 -16px 9px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s linear;
+    }
+
+    .bar-inner {
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bar-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    .now-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 550;
+      color: var(--text);
+    }
+    .now-time {
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      font-size: 0.77rem;
+    }
+
+    .bar-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-btn);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.87rem;
+      font-weight: 560;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, color 0.15s, transform 0.08s;
+    }
+    .ctrl-btn:hover {
+      background: var(--surface-hover);
+    }
+    .ctrl-btn:active {
+      transform: scale(0.985);
+    }
+
+    .ctrl-play {
+      flex: 1;
+    }
+    .ctrl-play.is-playing {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .ctrl-stop {
+      padding: 0 14px;
+      color: var(--text-secondary);
+    }
+
+    .ctrl-talk {
+      flex: 1.25;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .ctrl-talk.is-ducked {
+      background: var(--talk-bg);
+      color: var(--talk-text);
+      border-color: var(--talk-bg);
+    }
+
+    /* Modale minimaliste Décompte 10 -> 0 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(247, 247, 245, 0.97);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .count-num {
+      font-size: clamp(5rem, 22vw, 8.5rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--text);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .count-word {
+      font-size: clamp(2.4rem, 10vw, 3.8rem);
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+    .count-sub {
+      margin-top: 12px;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+    .btn-close-modal {
+      margin-top: 28px;
+      min-height: 42px;
+      padding: 8px 22px;
+      border-radius: 99px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 550;
+      color: var(--text);
+    }
+
+    svg.ico {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      fill: currentColor;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+    <header class="header">
+      <div>
+        <h1>Le Chaudron d'Irlande</h1>
+        <p>Régie sonore · CP–CM2 (50–60 min)</p>
+      </div>
+      <button type="button" id="btnOffline" class="btn-offline" title="Télécharger les audios pour utilisation sans réseau">
+        <span id="offlineText">↓ Hors-ligne</span>
+      </button>
+    </header>
+
+    <div id="offlineBar" class="offline-bar">
+      <div id="offlineBarFill" class="offline-bar-fill"></div>
+    </div>
+
+    <main class="steps">
+
+      <!-- 0. INTRO -->
+      <section class="card" data-step="0">
+        <div class="card-top">
+          <div>
+            <div class="step-meta">
+              <span>Introduction · 5 min</span>
+              <span class="active-indicator"><span class="dot"></span><span class="active-mode-text">En cours</span></span>
+            </div>
+            <h2 class="card-title">L'Appel du Chaudron Magique</h2>
+          </div>
+          <button type="button" class="btn-done" data-done="0" aria-label="Marquer comme terminé">✓</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-primary"
+            data-play="chain"
+            data-step="0"
+            data-label="Intro — L'Appel du Chaudron"
+            data-voice="./audios_transitions/00_intro.mp3"
+            data-bg="./musiques/00_fond_intro_harpe_celtique.mp3"
+            data-bg-label="Harpe celtique">
+            <svg class="ico" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5-9-5.5z"/></svg>
+            <span>Lancer l'intro</span>
+          </button>
+          <button type="button" class="btn-secondary"
+            data-play="bg"
+            data-step="0"
+            data-bg="./musiques/00_fond_intro_harpe_celtique.mp3"
+            data-bg-label="Harpe celtique">
+            Fond seul
+          </button>
+        </div>
+        <details class="memo">
+          <summary>Règles &amp; mémo</summary>
+          <div class="memo-body">
+            <ul>
+              <li>Les enfants mettent leur <strong>chapeau irlandais et leur trèfle</strong> fabriqués le matin.</li>
+              <li>Montrer l'affiche du <strong>Chaudron Magique</strong> vide au mur.</li>
+              <li>But : récolter les <strong>5 ingrédients magiques d'Irlande</strong> au fil des 5 escales pour fabriquer les <strong>13 pièces d'or finales à la harpe</strong>.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <!-- 1. ÉTAPE 1 — LE PAIN -->
+      <section class="card" data-step="1">
+        <div class="card-top">
+          <div>
+            <div class="step-meta">
+              <span>Étape 1 · Le Pain · 8–10 min</span>
+              <span class="active-indicator"><span class="dot"></span><span class="active-mode-text">En cours</span></span>
+            </div>
+            <h2 class="card-title">La Tour de la Malchance</h2>
+          </div>
+          <button type="button" class="btn-done" data-done="1" aria-label="Marquer comme terminé">✓</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-primary"
+            data-play="chain"
+            data-step="1"
+            data-label="Étape 1 — Le Pain"
+            data-voice="./audios_transitions/01_transition_pain.mp3"
+            data-bg="./musiques/01_etape1_pain_irish_washerwoman.mp3"
+            data-bg-label="Irish Washerwoman">
+            <svg class="ico" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5-9-5.5z"/></svg>
+            <span>Transition + musique</span>
+          </button>
+          <button type="button" class="btn-secondary"
+            data-play="bg"
+            data-step="1"
+            data-bg="./musiques/01_etape1_pain_irish_washerwoman.mp3"
+            data-bg-label="Irish Washerwoman">
+            Fond seul
+          </button>
+        </div>
+        <div class="inline-tool">
+          <span>Chrono défi <span id="chronoText" class="chrono-time">04:00</span></span>
+          <div class="tool-btns">
+            <button type="button" id="btnChronoStart" class="btn-mini">Démarrer</button>
+            <button type="button" id="btnChronoReset" class="btn-mini">4:00</button>
+          </div>
+        </div>
+        <details class="memo">
+          <summary>Règles &amp; mémo</summary>
+          <div class="memo-body">
+            <ul>
+              <li>Pyramide de <strong>10 gobelets</strong> (4–3–2–1) ou 6–10 quilles « Malchance ».</li>
+              <li>Lignes de tir : <strong>CP–CE1 à 2,5 m</strong> · <strong>CE2–CM2 à 4,5 m</strong>.</li>
+              <li>En relais avec la balle en mousse (« la miche de pain »), passer en criant <strong>« Fáilte ! »</strong> <em>(Fol-tche)</em>.</li>
+              <li>Objectif : abattre <strong>2 fois la tour</strong> en moins de 4 min → ingrédient <strong>LE PAIN</strong>.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2. ÉTAPE 2 — LES MOUTONS -->
+      <section class="card" data-step="2">
+        <div class="card-top">
+          <div>
+            <div class="step-meta">
+              <span>Étape 2 · Les Moutons · 8–10 min</span>
+              <span class="active-indicator"><span class="dot"></span><span class="active-mode-text">En cours</span></span>
+            </div>
+            <h2 class="card-title">Course d'orientation codée</h2>
+          </div>
+          <button type="button" class="btn-done" data-done="2" aria-label="Marquer comme terminé">✓</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-primary"
+            data-play="chain"
+            data-step="2"
+            data-label="Étape 2 — Les Moutons"
+            data-voice="./audios_transitions/02_transition_moutons.mp3"
+            data-bg="./musiques/02_etape2_moutons_morrisons_jig.mp3"
+            data-bg-label="Morrison's Jig">
+            <svg class="ico" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5-9-5.5z"/></svg>
+            <span>Transition + musique</span>
+          </button>
+          <button type="button" class="btn-secondary"
+            data-play="bg"
+            data-step="2"
+            data-bg="./musiques/02_etape2_moutons_morrisons_jig.mp3"
+            data-bg-label="Morrison's Jig">
+            Fond seul
+          </button>
+        </div>
+        <details class="memo">
+          <summary>Règles &amp; mémo</summary>
+          <div class="memo-body">
+            <ul>
+              <li>En binômes mixtes CP+CM2, retrouver les <strong>10 moutons cachés</strong> et les ramener devant la <em>Boussole des Falaises</em>.</li>
+              <li>Écarter les <strong>2 farceurs</strong> (<em>Chapeau</em> et <em>Champignon</em>, absents de la Boussole).</li>
+              <li>Les 8 lettres épellent <span class="code-pill">C-H-A-U-D-R-O-N</span> → regarder <strong>derrière l'affiche du Chaudron</strong> → ingrédient <strong>LES MOUTONS</strong>.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3. ÉTAPE 3 — LA DANSE -->
+      <section class="card" data-step="3">
+        <div class="card-top">
+          <div>
+            <div class="step-meta">
+              <span>Étape 3 · La Danse · 7–8 min</span>
+              <span class="active-indicator"><span class="dot"></span><span class="active-mode-text">En cours</span></span>
+            </div>
+            <h2 class="card-title">Le Défi Rythme de Dublin</h2>
+          </div>
+          <button type="button" class="btn-done" data-done="3" aria-label="Marquer comme terminé">✓</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-primary"
+            data-play="chain"
+            data-step="3"
+            data-label="Étape 3 — La Danse"
+            data-voice="./audios_transitions/03_transition_danse.mp3"
+            data-bg="./musiques/03_etape3_danse_riverdance.mp3"
+            data-bg-label="Riverdance">
+            <svg class="ico" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5-9-5.5z"/></svg>
+            <span>Transition + musique</span>
+          </button>
+          <button type="button" class="btn-secondary"
+            data-play="bg"
+            data-step="3"
+            data-bg="./musiques/03_etape3_danse_riverdance.mp3"
+            data-bg-label="Riverdance">
+            Fond seul
+          </button>
+        </div>
+        <details class="memo">
+          <summary>Règles &amp; mémo</summary>
+          <div class="memo-body">
+            <ul>
+              <li><strong>Règle d'or : bras collés le long du corps.</strong></li>
+              <li>4 pas : <strong>1</strong> Talon devant · <strong>2</strong> Saut groupé · <strong>3</strong> Pas chassé · <strong>4</strong> Tour complet.</li>
+              <li>Manche 1 : <span class="code-pill">1–2–4</span> · Manche 2 : <span class="code-pill">1–1–2–3–4</span> · Manche 3 : 1 ou 2 enfants Maîtres de Danse inventent 4 pas → ingrédient <strong>LA DANSE</strong>.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <!-- 4. ÉTAPE 4 — LE TRÈFLE -->
+      <section class="card" data-step="4">
+        <div class="card-top">
+          <div>
+            <div class="step-meta">
+              <span>Étape 4 · Le Trèfle · 8–10 min</span>
+              <span class="active-indicator"><span class="dot"></span><span class="active-mode-text">En cours</span></span>
+            </div>
+            <h2 class="card-title">Le Coffre à Code</h2>
+          </div>
+          <button type="button" class="btn-done" data-done="4" aria-label="Marquer comme terminé">✓</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-primary"
+            data-play="chain"
+            data-step="4"
+            data-label="Étape 4 — Le Trèfle"
+            data-voice="./audios_transitions/04_transition_trefle.mp3"
+            data-bg="./musiques/04_etape4_tri_danny_boy_instrumental.mp3"
+            data-bg-label="Danny Boy">
+            <svg class="ico" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5-9-5.5z"/></svg>
+            <span>Transition + musique</span>
+          </button>
+          <button type="button" class="btn-secondary"
+            data-play="bg"
+            data-step="4"
+            data-bg="./musiques/04_etape4_tri_danny_boy_instrumental.mp3"
+            data-bg-label="Danny Boy">
+            Fond seul
+          </button>
+        </div>
+        <details class="memo">
+          <summary>Règles &amp; mémo (code 4–8–3–6)</summary>
+          <div class="memo-body">
+            <ul>
+              <li>4 petites équipes mixtes (1 énigme chacune), code final : <span class="code-pill">4 – 8 – 3 – 6</span> (3 essais max).</li>
+              <li><strong>1 :</strong> trèfles à 4 feuilles = <strong>4</strong> · <strong>2 :</strong> sac (12 − 5 + 1) = <strong>8</strong> · <strong>3 :</strong> phrases vraies = <strong>3</strong> · <strong>4 :</strong> DUBLIN = <strong>6</strong> lettres.</li>
+              <li>Ouvrir l'enveloppe scellée → ingrédient <strong>LE TRÈFLE</strong>.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <!-- 5. ÉTAPE 5 — LA BOUGIE -->
+      <section class="card" data-step="5">
+        <div class="card-top">
+          <div>
+            <div class="step-meta">
+              <span>Étape 5 · La Bougie · 8–10 min</span>
+              <span class="active-indicator"><span class="dot"></span><span class="active-mode-text">En cours</span></span>
+            </div>
+            <h2 class="card-title">La Traversée en chenille</h2>
+          </div>
+          <button type="button" class="btn-done" data-done="5" aria-label="Marquer comme terminé">✓</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-primary"
+            data-play="chain"
+            data-step="5"
+            data-label="Étape 5 — La Bougie"
+            data-voice="./audios_transitions/05_transition_bougie.mp3"
+            data-bg="./musiques/05_etape5_bougie_she_moved_through_the_fair.mp3"
+            data-bg-label="She Moved Through the Fair">
+            <svg class="ico" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5-9-5.5z"/></svg>
+            <span>Transition + musique</span>
+          </button>
+          <button type="button" class="btn-secondary"
+            data-play="bg"
+            data-step="5"
+            data-bg="./musiques/05_etape5_bougie_she_moved_through_the_fair.mp3"
+            data-bg-label="She Moved Through the Fair">
+            Fond seul
+          </button>
+        </div>
+        <details class="memo">
+          <summary>Règles &amp; mémo</summary>
+          <div class="memo-body">
+            <ul>
+              <li>8–10 m jusqu'à la <em>Fenêtre de la Chance</em>, sans poser le pied au sol.</li>
+              <li>2 équipes en file : <strong>1 cerceau par enfant + 1 cerceau libre</strong> derrière.</li>
+              <li>Le <strong>1er enfant</strong> tient la flamme (balle sur cuillère ou carte-flamme). Le dernier passe le cerceau libre au <strong>2e</strong>, qui le pose devant.</li>
+              <li>Pied au sol ou flamme tombée : reculer d'<strong>1 cerceau</strong> → ingrédient <strong>LA BOUGIE</strong>.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <!-- 6. DÉFI FINAL DU CHAUDRON -->
+      <section class="card" data-step="6">
+        <div class="card-top">
+          <div>
+            <div class="step-meta">
+              <span>Défi final · 5 min</span>
+              <span class="active-indicator"><span class="dot"></span><span class="active-mode-text">En cours</span></span>
+            </div>
+            <h2 class="card-title">Les 5 ingrédients du Chaudron</h2>
+          </div>
+          <button type="button" class="btn-done" data-done="6" aria-label="Marquer comme terminé">✓</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-primary"
+            data-play="chain"
+            data-step="6"
+            data-label="Défi final — Le Chaudron"
+            data-voice="./audios_transitions/06_defi_chaudron.mp3"
+            data-bg="./musiques/00_fond_intro_harpe_celtique.mp3"
+            data-bg-label="Harpe celtique">
+            <svg class="ico" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5-9-5.5z"/></svg>
+            <span>Lancer le défi</span>
+          </button>
+          <button type="button" class="btn-secondary"
+            data-play="bg"
+            data-step="6"
+            data-sfx="./musiques/sfx_pieces_or.mp3"
+            data-bg="./musiques/06_victoire_galway_girl.mp3"
+            data-bg-label="Victoire — Galway Girl">
+            Victoire (pièces d'or)
+          </button>
+          <button type="button" class="btn-secondary"
+            data-play="bg"
+            data-step="6"
+            data-bg="./musiques/00_fond_intro_harpe_celtique.mp3"
+            data-bg-label="Harpe celtique">
+            Fond seul
+          </button>
+        </div>
+        <details class="memo">
+          <summary>Règles &amp; solutions des 5 mots</summary>
+          <div class="memo-body">
+            <div class="pairs-grid">
+              <div><strong>Le Pain</strong> → Malchance</div>
+              <div><strong>Les Moutons</strong> → Nature</div>
+              <div><strong>La Danse</strong> → Fête</div>
+              <div><strong>Le Trèfle</strong> → Chance</div>
+              <div><strong>La Bougie</strong> → Espoir</div>
+            </div>
+            <div>Une fois les 5 ingrédients placés : lancer <strong>Victoire</strong> et remettre les <strong>13 pièces d'or à la harpe</strong>.</div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 7. AUDIO DE FIN (RETOUR AU CALME) -->
+      <section class="card" data-step="7">
+        <div class="card-top">
+          <div>
+            <div class="step-meta">
+              <span>Retour au calme · 3 min</span>
+              <span class="active-indicator"><span class="dot"></span><span class="active-mode-text">En cours</span></span>
+            </div>
+            <h2 class="card-title">Audio de fin — Les pièces à la harpe</h2>
+          </div>
+          <button type="button" class="btn-done" data-done="7" aria-label="Marquer comme terminé">✓</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-primary"
+            data-play="chain"
+            data-step="7"
+            data-label="Audio de fin — Retour au calme"
+            data-voice="./audios_transitions/07_fin.mp3"
+            data-bg="./musiques/07_fond_fin_si_bheag_si_mhor.mp3"
+            data-bg-label="Si Bheag, Si Mhor">
+            <svg class="ico" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5-9-5.5z"/></svg>
+            <span>Lancer l'audio de fin</span>
+          </button>
+          <button type="button" class="btn-secondary"
+            data-play="bg"
+            data-step="7"
+            data-bg="./musiques/07_fond_fin_si_bheag_si_mhor.mp3"
+            data-bg-label="Si Bheag, Si Mhor">
+            Fond seul
+          </button>
+        </div>
+        <details class="memo">
+          <summary>Règles &amp; mémo</summary>
+          <div class="memo-body">
+            <ul>
+              <li>En salle au calme, pièce d'or à la harpe en main et chapeau irlandais sur la tête.</li>
+              <li>À la fin du récit (2 min 35), le fond doux <em>Si Bheag, Si Mhor</em> prend le relais automatiquement.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <!-- 8. 16H — GOÛTER & SLÁINTE -->
+      <section class="card" data-step="8">
+        <div class="card-top">
+          <div>
+            <div class="step-meta">
+              <span>16h · Goûter irlandais</span>
+              <span class="active-indicator"><span class="dot"></span><span class="active-mode-text">En cours</span></span>
+            </div>
+            <h2 class="card-title">Décompte &amp; « Sláinte ! »</h2>
+          </div>
+          <button type="button" class="btn-done" data-done="8" aria-label="Marquer comme terminé">✓</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-primary"
+            data-play="bg"
+            data-step="8"
+            data-bg="./musiques/08_gouter_tell_me_ma.mp3"
+            data-bg-label="Tell Me Ma (Goûter)">
+            <svg class="ico" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5-9-5.5z"/></svg>
+            <span>Musique Goûter (Tell Me Ma)</span>
+          </button>
+          <button type="button" id="btnCountdown" class="btn-secondary">
+            Décompte 10 → 0
+          </button>
+        </div>
+        <details class="memo">
+          <summary>Règles &amp; mémo</summary>
+          <div class="memo-body">
+            <ul>
+              <li>Décompte tous ensemble de 10 à 0 puis crier <strong>« Sláinte ! »</strong> <em>(Slan-tche = Santé / Bonne année !)</em>.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+    </main>
+
+    <!-- Bruitages ponctuels discrets -->
+    <div class="sfx-strip">
+      <span class="sfx-label">Bruitages ponctuels</span>
+      <div class="sfx-btns">
+        <button type="button" class="btn-mini" data-sfx-only="./musiques/sfx_toc_porte.mp3">Toc-toc porte</button>
+        <button type="button" class="btn-mini" data-sfx-only="./musiques/sfx_pieces_or.mp3">Pièces d'or</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale sobre Décompte 10 -> 0 -->
+  <div id="countdownModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="countNum" class="count-num">10</div>
+    <div id="countWord" class="count-word" style="display:none;">Sláinte !</div>
+    <div id="countSub" class="count-sub">Préparez-vous à crier « Slan-tche ! »</div>
+    <button type="button" id="btnCloseModal" class="btn-close-modal">Fermer</button>
+  </div>
+
+  <!-- Barre de contrôle fixe toujours accessible -->
+  <footer class="player-bar">
+    <div class="progress-track">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+    <div class="bar-inner">
+      <div class="bar-status">
+        <span id="nowTitle" class="now-title">Prêt — sélectionne une étape</span>
+        <span id="nowTime" class="now-time"></span>
+      </div>
+      <div class="bar-controls">
+        <button type="button" id="btnPlayPause" class="ctrl-btn ctrl-play" aria-label="Lecture ou Pause">
+          <span id="playPauseIcon">▶</span>
+          <span id="playPauseLabel">Lecture</span>
+        </button>
+        <button type="button" id="btnStop" class="ctrl-btn ctrl-stop" aria-label="Arrêter">
+          <span>■ Stop</span>
+        </button>
+        <button type="button" id="btnTalk" class="ctrl-btn ctrl-talk" aria-label="Baisser le son pour parler">
+          <span id="talkLabel">Baisser pour parler</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lecteurs audio natifs : un seul lecteur principal garantit l'enchaînement mobile iOS/Android sans blocage -->
+  <audio id="mainAudio" playsinline preload="auto"></audio>
+  <audio id="sfxAudio" playsinline preload="none"></audio>
+  <audio id="warmupAudio" playsinline preload="none" muted></audio>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const CACHE_NAME = 'irlande-minimal-v3';
+      const SW_ENABLED_KEY = 'irlande_sw_enabled_v3';
+      const DONE_STEPS_KEY = 'irlande_done_v3';
+
+      const ALL_AUDIO_FILES = [
+        './audios_transitions/00_intro.mp3',
+        './audios_transitions/01_transition_pain.mp3',
+        './audios_transitions/02_transition_moutons.mp3',
+        './audios_transitions/03_transition_danse.mp3',
+        './audios_transitions/04_transition_trefle.mp3',
+        './audios_transitions/05_transition_bougie.mp3',
+        './audios_transitions/06_defi_chaudron.mp3',
+        './audios_transitions/07_fin.mp3',
+        './musiques/00_fond_intro_harpe_celtique.mp3',
+        './musiques/01_etape1_pain_irish_washerwoman.mp3',
+        './musiques/02_etape2_moutons_morrisons_jig.mp3',
+        './musiques/03_etape3_danse_riverdance.mp3',
+        './musiques/04_etape4_tri_danny_boy_instrumental.mp3',
+        './musiques/05_etape5_bougie_she_moved_through_the_fair.mp3',
+        './musiques/06_victoire_galway_girl.mp3',
+        './musiques/07_fond_fin_si_bheag_si_mhor.mp3',
+        './musiques/08_gouter_tell_me_ma.mp3',
+        './musiques/sfx_pieces_or.mp3',
+        './musiques/sfx_toc_porte.mp3'
+      ];
+
+      const mainAudio = document.getElementById('mainAudio');
+      const sfxAudio = document.getElementById('sfxAudio');
+      const warmupAudio = document.getElementById('warmupAudio');
+
+      const nowTitle = document.getElementById('nowTitle');
+      const nowTime = document.getElementById('nowTime');
+      const progressFill = document.getElementById('progressFill');
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const playPauseIcon = document.getElementById('playPauseIcon');
+      const playPauseLabel = document.getElementById('playPauseLabel');
+      const btnStop = document.getElementById('btnStop');
+      const btnTalk = document.getElementById('btnTalk');
+      const talkLabel = document.getElementById('talkLabel');
+
+      // URLs Blob en mémoire lorsque le pack hors-ligne est chargé (lecture 0 ms)
+      const blobUrls = new Map();
+      function resolveSrc(relPath) {
+        return blobUrls.get(relPath) || relPath;
+      }
+
+      // =====================================================================
+      // 1. GESTION PROPRE DU SERVICE WORKER (JAMAIS BLOQUANT EN STREAMING)
+      // =====================================================================
+      if ('serviceWorker' in navigator) {
+        if (localStorage.getItem(SW_ENABLED_KEY) === '1') {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        } else {
+          // Purge tout ancien Service Worker qui aurait pu bloquer le streaming audio
+          navigator.serviceWorker.getRegistrations()
+            .then((regs) => regs.forEach((r) => r.unregister()))
+            .catch(() => {});
+        }
+      }
+
+      // =====================================================================
+      // 2. VOLUME & BOUTON "BAISSER POUR PARLER" (COMPATIBLE PC, ANDROID & iOS)
+      // =====================================================================
+      const NORMAL_VOL = 1.0;
+      const DUCK_VOL = 0.15;
+      let isDucked = false;
+      let fadeFrame = null;
+
+      // Détection iOS où HTMLMediaElement.volume est verrouillé en lecture seule à 1
+      const probe = new Audio();
+      probe.volume = 0.5;
+      const needsWebAudioGain = (probe.volume !== 0.5);
+
+      let audioCtx = null;
+      let gainNode = null;
+
+      function ensureIOSGainOnGesture() {
+        if (!needsWebAudioGain) return;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        try {
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          if (!gainNode) {
+            const source = audioCtx.createMediaElementSource(mainAudio);
+            gainNode = audioCtx.createGain();
+            gainNode.gain.value = isDucked ? DUCK_VOL : NORMAL_VOL;
+            source.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+          }
+        } catch (_) {}
+      }
+
+      function getCurrentVolume() {
+        if (gainNode) return gainNode.gain.value;
+        return mainAudio.volume;
+      }
+
+      function setVolumeImmediate(val) {
+        const v = Math.max(0, Math.min(1, val));
+        if (gainNode && audioCtx) {
+          gainNode.gain.setValueAtTime(v, audioCtx.currentTime);
+        } else {
+          try { mainAudio.volume = v; } catch (_) {}
+        }
+      }
+
+      function fadeVolumeTo(target, ms) {
+        if (fadeFrame) cancelAnimationFrame(fadeFrame);
+        const start = getCurrentVolume();
+        const delta = target - start;
+        if (Math.abs(delta) < 0.01 || ms <= 0) {
+          setVolumeImmediate(target);
+          return;
+        }
+        const t0 = performance.now();
+        function tick(now) {
+          const p = Math.min(1, (now - t0) / ms);
+          setVolumeImmediate(start + delta * (p * (2 - p)));
+          if (p < 1) {
+            fadeFrame = requestAnimationFrame(tick);
+          } else {
+            fadeFrame = null;
+          }
+        }
+        fadeFrame = requestAnimationFrame(tick);
+      }
+
+      function syncTalkUI() {
+        btnTalk.classList.toggle('is-ducked', isDucked);
+        talkLabel.textContent = isDucked ? 'Son baissé (15%) · Remonter' : 'Baisser pour parler';
+      }
+
+      btnTalk.addEventListener('click', () => {
+        ensureIOSGainOnGesture();
+        isDucked = !isDucked;
+        fadeVolumeTo(isDucked ? DUCK_VOL : NORMAL_VOL, 240);
+        syncTalkUI();
+      });
+
+      // =====================================================================
+      // 3. MOTEUR AUDIO INSTANTANÉ : TRANSITION -> MUSIQUE DE FOND EN BOUCLE
+      // =====================================================================
+      let runToken = 0;
+      let warmupTimer = null;
+
+      const state = {
+        mode: 'idle',      // 'idle' | 'transition' | 'bg'
+        step: null,
+        currentPath: null,
+        title: '',
+        queuedBg: null     // { path, label, step, token }
+      };
+
+      function clearWarmup() {
+        if (warmupTimer) {
+          clearTimeout(warmupTimer);
+          warmupTimer = null;
+        }
+        try {
+          warmupAudio.pause();
+          warmupAudio.removeAttribute('src');
+          warmupAudio.load();
+        } catch (_) {}
+      }
+
+      function formatTime(sec) {
+        if (!isFinite(sec) || sec < 0) return '';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
+      }
+
+      function syncUI() {
+        const isPlaying = state.mode !== 'idle' && !mainAudio.paused;
+
+        // Cartes d'étapes
+        document.querySelectorAll('.card[data-step]').forEach((card) => {
+          const isThisStep = state.mode !== 'idle' && card.dataset.step === String(state.step);
+          card.classList.toggle('is-active', isThisStep);
+          const modeLabel = card.querySelector('.active-mode-text');
+          if (modeLabel && isThisStep) {
+            if (mainAudio.paused) {
+              modeLabel.textContent = 'En pause';
+            } else if (state.mode === 'transition') {
+              modeLabel.textContent = 'Transition';
+            } else {
+              modeLabel.textContent = 'Musique en boucle';
+            }
+          }
+          const chainBtn = card.querySelector('[data-play="chain"]');
+          if (chainBtn) {
+            chainBtn.classList.toggle('is-current-mode', isThisStep && state.mode === 'transition');
+          }
+          card.querySelectorAll('[data-play="bg"]').forEach((bgBtn) => {
+            bgBtn.classList.toggle('is-current-mode', isThisStep && state.mode === 'bg' && bgBtn.dataset.bg === state.currentPath);
+          });
+        });
+
+        // Barre inférieure
+        btnPlayPause.classList.toggle('is-playing', isPlaying);
+        playPauseIcon.textContent = isPlaying ? '❚❚' : '▶';
+        playPauseLabel.textContent = isPlaying ? 'Pause' : 'Lecture';
+
+        if (state.mode === 'idle') {
+          nowTitle.textContent = 'Prêt — sélectionne une étape';
+          nowTime.textContent = '';
+          progressFill.style.width = '0%';
+        } else if (state.mode === 'transition') {
+          nowTitle.textContent = `${mainAudio.paused ? 'En pause' : 'Transition'} · ${state.title}`;
+        } else if (state.mode === 'bg') {
+          nowTitle.textContent = `${mainAudio.paused ? 'En pause' : 'En boucle'} · ${state.title}`;
+        }
+      }
+
+      // Maintien de l'écran allumé sur téléphone pendant la lecture
+      let wakeLock = null;
+      async function keepScreenAwake() {
+        if (!('wakeLock' in navigator) || wakeLock) return;
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        } catch (_) {}
+      }
+
+      function playTransitionThenLoop(step, label, voicePath, bgPath, bgLabel) {
+        const token = ++runToken;
+        clearWarmup();
+        ensureIOSGainOnGesture();
+
+        // Remet le volume à 100 % pour que la voix de transition soit parfaitement audible
+        if (fadeFrame) cancelAnimationFrame(fadeFrame);
+        isDucked = false;
+        setVolumeImmediate(NORMAL_VOL);
+        syncTalkUI();
+
+        state.mode = 'transition';
+        state.step = step;
+        state.currentPath = voicePath;
+        state.title = label;
+        state.queuedBg = bgPath ? { path: bgPath, label: bgLabel, step, token } : null;
+
+        mainAudio.pause();
+        mainAudio.loop = false;
+        mainAudio.src = resolveSrc(voicePath);
+
+        // Appel .play() strictement synchrone dans le geste utilisateur
+        const p = mainAudio.play();
+        if (p && p.catch) {
+          p.catch((err) => {
+            nowTitle.textContent = 'Appuie sur Lecture pour démarrer l\'audio';
+            console.warn('Play transition error:', err);
+            syncUI();
+          });
+        }
+
+        keepScreenAwake();
+        syncUI();
+      }
+
+      function playBackgroundLoop(step, bgPath, bgLabel, optionalSfxPath, fromAutoChain) {
+        if (!fromAutoChain) {
+          ++runToken;
+          clearWarmup();
+          ensureIOSGainOnGesture();
+        }
+
+        if (optionalSfxPath) {
+          playSfx(optionalSfxPath);
+        }
+
+        state.mode = 'bg';
+        state.step = step;
+        state.currentPath = bgPath;
+        state.title = bgLabel;
+        state.queuedBg = null;
+
+        mainAudio.pause();
+        mainAudio.loop = true;
+        setVolumeImmediate(isDucked ? DUCK_VOL : NORMAL_VOL);
+        mainAudio.src = resolveSrc(bgPath);
+
+        const p = mainAudio.play();
+        if (p && p.catch) {
+          p.catch((err) => {
+            nowTitle.textContent = `Prêt · ${bgLabel} (appuie sur Lecture)`;
+            console.warn('Play background error:', err);
+            syncUI();
+          });
+        }
+
+        keepScreenAwake();
+        syncUI();
+      }
+
+      function playSfx(sfxPath) {
+        try {
+          sfxAudio.pause();
+          sfxAudio.currentTime = 0;
+          sfxAudio.src = resolveSrc(sfxPath);
+          sfxAudio.play().catch(() => {});
+        } catch (_) {}
+      }
+
+      function stopAll() {
+        ++runToken;
+        clearWarmup();
+        if (fadeFrame) cancelAnimationFrame(fadeFrame);
+        mainAudio.pause();
+        try { mainAudio.currentTime = 0; } catch (_) {}
+        sfxAudio.pause();
+        try { sfxAudio.currentTime = 0; } catch (_) {}
+
+        state.mode = 'idle';
+        state.step = null;
+        state.currentPath = null;
+        state.queuedBg = null;
+        syncUI();
+      }
+
+      // Enchaînement automatique dès la fin de la transition !
+      mainAudio.addEventListener('ended', () => {
+        if (state.mode === 'transition' && state.queuedBg && state.queuedBg.token === runToken) {
+          const next = state.queuedBg;
+          state.queuedBg = null;
+          playBackgroundLoop(next.step, next.path, next.label, null, true);
+        } else if (!mainAudio.loop) {
+          state.mode = 'idle';
+          syncUI();
+        }
+      });
+
+      // Pré-chargement silencieux du fond musical 1,5 s après le début de la transition
+      mainAudio.addEventListener('playing', () => {
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        if (state.mode === 'transition' && state.queuedBg && !blobUrls.has(state.queuedBg.path)) {
+          const nextPath = state.queuedBg.path;
+          const expectedToken = runToken;
+          clearTimeout(warmupTimer);
+          warmupTimer = setTimeout(() => {
+            if (runToken === expectedToken && state.mode === 'transition') {
+              warmupAudio.preload = 'auto';
+              warmupAudio.src = nextPath;
+              warmupAudio.load();
+            }
+          }, 1500);
+        }
+        syncUI();
+      });
+
+      mainAudio.addEventListener('pause', syncUI);
+      mainAudio.addEventListener('play', syncUI);
+
+      mainAudio.addEventListener('waiting', () => {
+        if (state.mode !== 'idle') {
+          nowTitle.textContent = `Chargement… · ${state.title}`;
+        }
+      });
+
+      mainAudio.addEventListener('timeupdate', () => {
+        if (state.mode === 'idle') return;
+        const cur = mainAudio.currentTime || 0;
+        const dur = mainAudio.duration || 0;
+        if (dur > 0 && isFinite(dur)) {
+          nowTime.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+          progressFill.style.width = `${Math.min(100, (cur / dur) * 100).toFixed(1)}%`;
+        } else {
+          nowTime.textContent = formatTime(cur);
+        }
+      });
+
+      // Délégation des clics sur toutes les cartes et bruitages
+      document.addEventListener('click', (e) => {
+        const playBtn = e.target.closest('[data-play]');
+        if (playBtn) {
+          const kind = playBtn.dataset.play;
+          if (kind === 'chain') {
+            playTransitionThenLoop(
+              playBtn.dataset.step,
+              playBtn.dataset.label,
+              playBtn.dataset.voice,
+              playBtn.dataset.bg,
+              playBtn.dataset.bgLabel
+            );
+          } else if (kind === 'bg') {
+            playBackgroundLoop(
+              playBtn.dataset.step,
+              playBtn.dataset.bg,
+              playBtn.dataset.bgLabel,
+              playBtn.dataset.sfx || null,
+              false
+            );
+          }
+          return;
+        }
+
+        const sfxBtn = e.target.closest('[data-sfx-only]');
+        if (sfxBtn) {
+          ensureIOSGainOnGesture();
+          playSfx(sfxBtn.dataset.sfxOnly);
+          return;
+        }
+
+        const doneBtn = e.target.closest('[data-done]');
+        if (doneBtn) {
+          toggleStepDone(doneBtn.dataset.done);
+        }
+      });
+
+      // Boutons Pause/Lecture & Stop
+      function togglePlayPause() {
+        ensureIOSGainOnGesture();
+        if (state.mode === 'idle') {
+          playTransitionThenLoop(
+            '0',
+            'Intro — L\'Appel du Chaudron',
+            './audios_transitions/00_intro.mp3',
+            './musiques/00_fond_intro_harpe_celtique.mp3',
+            'Harpe celtique'
+          );
+          return;
+        }
+        if (mainAudio.paused) {
+          mainAudio.play().catch(() => {});
+        } else {
+          mainAudio.pause();
+        }
+        syncUI();
+      }
+
+      btnPlayPause.addEventListener('click', togglePlayPause);
+      btnStop.addEventListener('click', stopAll);
+
+      // Raccourcis clavier pratiques sur ordinateur
+      document.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.code === 'Space' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'SUMMARY') {
+          e.preventDefault();
+          togglePlayPause();
+        } else if (e.code === 'Escape') {
+          if (countdownModal.classList.contains('open')) {
+            closeCountdown();
+          } else {
+            stopAll();
+          }
+        } else if (e.key === 'p' || e.key === 'P') {
+          btnTalk.click();
+        }
+      });
+
+      if ('mediaSession' in navigator) {
+        try {
+          navigator.mediaSession.setActionHandler('play', togglePlayPause);
+          navigator.mediaSession.setActionHandler('pause', togglePlayPause);
+          navigator.mediaSession.setActionHandler('stop', stopAll);
+        } catch (_) {}
+      }
+
+      // =====================================================================
+      // 4. ÉTAPES COCHÉES, CHRONO 4:00 & DÉCOMPTE 10 -> 0
+      // =====================================================================
+      let doneMap = {};
+      try {
+        doneMap = JSON.parse(localStorage.getItem(DONE_STEPS_KEY) || '{}') || {};
+      } catch (_) {}
+
+      function renderDoneSteps() {
+        document.querySelectorAll('.card[data-step]').forEach((card) => {
+          card.classList.toggle('is-done', Boolean(doneMap[card.dataset.step]));
+        });
+      }
+
+      function toggleStepDone(stepId) {
+        doneMap[stepId] = !doneMap[stepId];
+        try { localStorage.setItem(DONE_STEPS_KEY, JSON.stringify(doneMap)); } catch (_) {}
+        renderDoneSteps();
+      }
+      renderDoneSteps();
+
+      // Chrono 4:00 (Étape 1)
+      const CHRONO_TOTAL = 240;
+      let chronoSec = CHRONO_TOTAL;
+      let chronoTimer = null;
+      const chronoText = document.getElementById('chronoText');
+      const btnChronoStart = document.getElementById('btnChronoStart');
+      const btnChronoReset = document.getElementById('btnChronoReset');
+
+      function renderChrono() {
+        const m = Math.floor(chronoSec / 60);
+        const s = chronoSec % 60;
+        chronoText.textContent = `0${m}:${s < 10 ? '0' : ''}${s}`;
+        chronoText.classList.toggle('is-done', chronoSec === 0);
+      }
+
+      btnChronoStart.addEventListener('click', () => {
+        if (chronoTimer) {
+          clearInterval(chronoTimer);
+          chronoTimer = null;
+          btnChronoStart.textContent = 'Reprendre';
+        } else {
+          if (chronoSec <= 0) chronoSec = CHRONO_TOTAL;
+          btnChronoStart.textContent = 'Pause';
+          chronoTimer = setInterval(() => {
+            if (chronoSec > 0) {
+              chronoSec--;
+              renderChrono();
+              if (chronoSec === 0) {
+                clearInterval(chronoTimer);
+                chronoTimer = null;
+                btnChronoStart.textContent = 'Démarrer';
+                if (navigator.vibrate) navigator.vibrate([180, 90, 220]);
+              }
+            }
+          }, 1000);
+        }
+      });
+
+      btnChronoReset.addEventListener('click', () => {
+        if (chronoTimer) {
+          clearInterval(chronoTimer);
+          chronoTimer = null;
+        }
+        chronoSec = CHRONO_TOTAL;
+        btnChronoStart.textContent = 'Démarrer';
+        renderChrono();
+      });
+
+      // Décompte 10 -> 0 -> Sláinte ! (Étape 8)
+      const countdownModal = document.getElementById('countdownModal');
+      const countNum = document.getElementById('countNum');
+      const countWord = document.getElementById('countWord');
+      const countSub = document.getElementById('countSub');
+      let countInterval = null;
+
+      function closeCountdown() {
+        if (countInterval) {
+          clearInterval(countInterval);
+          countInterval = null;
+        }
+        countdownModal.classList.remove('open');
+      }
+
+      document.getElementById('btnCloseModal').addEventListener('click', closeCountdown);
+
+      document.getElementById('btnCountdown').addEventListener('click', () => {
+        stopAll();
+        ensureIOSGainOnGesture();
+        if (countInterval) clearInterval(countInterval);
+        let n = 10;
+        countNum.style.display = 'block';
+        countNum.textContent = '10';
+        countWord.style.display = 'none';
+        countSub.textContent = 'Préparez-vous à crier « Slan-tche ! »';
+        countdownModal.classList.add('open');
+
+        // Déverrouille et pré-charge les 2 lecteurs dans le geste utilisateur (iOS/Android)
+        [
+          [mainAudio, './musiques/08_gouter_tell_me_ma.mp3'],
+          [sfxAudio, './musiques/sfx_pieces_or.mp3']
+        ].forEach(([el, path]) => {
+          try {
+            el.muted = true;
+            el.src = resolveSrc(path);
+            const p = el.play();
+            if (p && p.then) {
+              p.then(() => {
+                el.pause();
+                el.currentTime = 0;
+                el.muted = false;
+              }).catch(() => { el.muted = false; });
+            } else {
+              el.pause();
+              el.muted = false;
+            }
+          } catch (_) {
+            el.muted = false;
+          }
+        });
+
+        countInterval = setInterval(() => {
+          n--;
+          if (n > 0) {
+            countNum.textContent = String(n);
+            if (navigator.vibrate && n <= 3) navigator.vibrate(50);
+          } else {
+            clearInterval(countInterval);
+            countInterval = null;
+            countNum.style.display = 'none';
+            countWord.style.display = 'block';
+            countSub.textContent = '« Slan-tche ! » — Bon goûter irlandais !';
+            if (navigator.vibrate) navigator.vibrate([150, 70, 220]);
+            mainAudio.muted = false;
+            sfxAudio.muted = false;
+            playBackgroundLoop('8', './musiques/08_gouter_tell_me_ma.mp3', 'Tell Me Ma (Goûter)', './musiques/sfx_pieces_or.mp3', false);
+          }
+        }, 1000);
+      });
+
+      // =====================================================================
+      // 5. TÉLÉCHARGEMENT HORS-LIGNE OPTIONNEL (NON BLOQUANT)
+      // =====================================================================
+      const btnOffline = document.getElementById('btnOffline');
+      const offlineText = document.getElementById('offlineText');
+      const offlineBar = document.getElementById('offlineBar');
+      const offlineBarFill = document.getElementById('offlineBarFill');
+      let downloadingOffline = false;
+
+      async function restoreCachedBlobsIfReady() {
+        if (!('caches' in window) || localStorage.getItem(SW_ENABLED_KEY) !== '1') return;
+        try {
+          const cache = await caches.open(CACHE_NAME);
+          let count = 0;
+          await Promise.all(ALL_AUDIO_FILES.map(async (relPath) => {
+            const absUrl = new URL(relPath, window.location.href).href;
+            const match = await cache.match(absUrl);
+            if (match) {
+              const blob = await match.blob();
+              if (blob.size > 0) {
+                blobUrls.set(relPath, URL.createObjectURL(blob));
+                count++;
+              }
+            }
+          }));
+          if (count === ALL_AUDIO_FILES.length) {
+            btnOffline.classList.add('is-ready');
+            offlineText.textContent = '✓ Hors-ligne';
+          }
+        } catch (_) {}
+      }
+      restoreCachedBlobsIfReady();
+
+      btnOffline.addEventListener('click', async () => {
+        if (downloadingOffline) return;
+
+        if (btnOffline.classList.contains('is-ready')) {
+          // Déjà prêt : proposer une réactualisation discrète si souhaité
+          if (!confirm('Les 19 audios sont déjà enregistrés hors-ligne sur cet appareil.\nVoulez-vous vider ce cache hors-ligne ?')) {
+            return;
+          }
+          localStorage.removeItem(SW_ENABLED_KEY);
+          blobUrls.forEach((u) => URL.revokeObjectURL(u));
+          blobUrls.clear();
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.filter((k) => k.startsWith('irlande-')).map((k) => caches.delete(k)));
+          }
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map((r) => r.unregister()));
+          }
+          btnOffline.classList.remove('is-ready');
+          offlineText.textContent = '↓ Hors-ligne';
+          return;
+        }
+
+        downloadingOffline = true;
+        offlineBar.classList.add('visible');
+        offlineBarFill.style.width = '3%';
+        offlineText.textContent = `0/${ALL_AUDIO_FILES.length}…`;
+
+        try {
+          const cache = ('caches' in window) ? await caches.open(CACHE_NAME) : null;
+          if (cache) {
+            const shellFiles = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+            await Promise.all(shellFiles.map(async (rel) => {
+              try {
+                const abs = new URL(rel, window.location.href).href;
+                const r = await fetch(abs, { cache: 'no-cache' });
+                if (r.ok) await cache.put(abs, r.clone());
+              } catch (_) {}
+            }));
+          }
+
+          let completed = 0;
+          const queue = ALL_AUDIO_FILES.slice();
+          const concurrency = 3;
+
+          async function worker() {
+            while (queue.length > 0) {
+              const relPath = queue.shift();
+              const absUrl = new URL(relPath, window.location.href).href;
+              const res = await fetch(absUrl, { cache: 'no-cache' });
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              const blob = await res.blob();
+
+              if (cache) {
+                const headers = new Headers({
+                  'Content-Type': blob.type || 'audio/mpeg',
+                  'Content-Length': String(blob.size),
+                  'Accept-Ranges': 'bytes'
+                });
+                await cache.put(absUrl, new Response(blob, { status: 200, headers }));
+              }
+
+              if (blobUrls.has(relPath)) URL.revokeObjectURL(blobUrls.get(relPath));
+              blobUrls.set(relPath, URL.createObjectURL(blob));
+
+              completed++;
+              offlineText.textContent = `${completed}/${ALL_AUDIO_FILES.length}…`;
+              offlineBarFill.style.width = `${Math.round((completed / ALL_AUDIO_FILES.length) * 100)}%`;
+            }
+          }
+
+          await Promise.all(Array.from({ length: concurrency }, worker));
+
+          localStorage.setItem(SW_ENABLED_KEY, '1');
+          if ('serviceWorker' in navigator && window.isSecureContext) {
+            await navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+          }
+
+          btnOffline.classList.add('is-ready');
+          offlineText.textContent = '✓ Hors-ligne';
+          setTimeout(() => offlineBar.classList.remove('visible'), 600);
+        } catch (err) {
+          offlineText.textContent = 'Réessayer ↓';
+          offlineBar.classList.remove('visible');
+          console.warn('Offline download failed:', err);
+        } finally {
+          downloadingOffline = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
